@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Fokus Kerja",
+  "version": "1.0.0",
+  "description": "Menutup situs sosmed saat jam kerja, dengan jeda istirahat terjadwal.",
+  "permissions": ["storage", "alarms", "offscreen"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["schedule.js", "content.js"],
+    "run_at": "document_start"
+  }],
+  "options_page": "options.html",
+  "icons": { "128": "icon128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Fokus Kerja", "default_icon": "icon128.png" }
+}

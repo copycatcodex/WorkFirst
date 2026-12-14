@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Fokus Kerja: Pengaturan</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 16px;color:#1e293b}
+  label{display:block;margin:12px 0 4px;font-weight:600}
+  textarea,input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:6px;font:inherit}
+  fieldset{border:1px solid #cbd5e1;border-radius:8px;padding:16px}
+  fieldset:disabled{opacity:.5}
+  .days label{display:inline;font-weight:400;margin-right:10px}
+  img{max-width:240px;display:block;margin:8px 0}
+  button{padding:6px 14px;font:inherit}
+  #msg{color:#047857}#loginMsg{color:#b91c1c}
+</style></head><body>
+<h1>Fokus Kerja</h1>
+
+<p><label style="display:inline;font-weight:400"><input type="checkbox" id="sound"> Suara saat jeda dimulai (bebas diubah)</label></p>
+
+<div id="login" hidden>
+  <label for="pw">Password admin</label>
+  <input type="password" id="pw"> <button id="loginBtn">Buka</button> <span id="loginMsg"></span>
+</div>
+
+<form id="admin">
+<fieldset id="fs">
+  <label for="domains">Situs diblok (satu per baris, subdomain ikut)</label>
+  <textarea id="domains" rows="7"></textarea>
+
+  <label for="text">Teks overlay</label>
+  <textarea id="text" rows="3"></textarea>
+
+  <label for="image">Gambar / GIF overlay (maks 3 MB)</label>
+  <input type="file" id="image" accept="image/*">
+  <img id="preview" hidden alt="Pratinjau"><button type="button" id="clearImg">Hapus gambar</button>
+
+  <label>Jam kerja</label>
+  <input type="time" id="workStart" required> s/d <input type="time" id="workEnd" required>
+
+  <label>Hari kerja</label>
+  <div class="days">
+    <label><input type="checkbox" name="day" value="1">Sen</label><label><input type="checkbox" name="day" value="2">Sel</label>
+    <label><input type="checkbox" name="day" value="3">Rab</label><label><input type="checkbox" name="day" value="4">Kam</label>
+    <label><input type="checkbox" name="day" value="5">Jum</label><label><input type="checkbox" name="day" value="6">Sab</label>
+    <label><input type="checkbox" name="day" value="0">Min</label>
+  </div>
+
+  <label>Siklus (dihitung dari jam mulai kerja)</label>
+  Kunci <input type="number" id="lockMin" min="1" required style="width:70px"> menit, lalu jeda
+  <input type="number" id="unlockMin" min="0" required style="width:70px"> menit, berulang.
+
+  <label for="newPw" id="newPwLabel"></label>
+  <input type="password" id="newPw" autocomplete="new-password">
+
+  <p><button type="submit">Simpan</button> <span id="msg"></span></p>
+</fieldset>
+</form>
+<script src="schedule.js"></script><script src="options.js"></script>
+</body></html>
