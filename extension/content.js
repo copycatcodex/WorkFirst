@@ -12,43 +12,48 @@
   host.setAttribute('style', 'all:initial !important;position:fixed !important;inset:0 !important;z-index:2147483647 !important;display:block !important;');
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>
+    /* Translucent: the page stays visible but blurred too much to read or watch. */
     .wrap {
-      position: fixed; inset: 0; box-sizing: border-box; padding: 24px; overflow: auto;
-      display: grid; place-items: center;
-      color: #f5f3f3; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
+      position: fixed; inset: 0; overflow: hidden;
+      color: #f5f3f3; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
       background:
-        radial-gradient(70vmax 50vmax at 100% 100%, rgba(187, 0, 0, .45), transparent 70%),
-        radial-gradient(50vmax 35vmax at 0% 0%, rgba(187, 0, 0, .18), transparent 70%),
-        #0b0b0c;
+        radial-gradient(70vmax 50vmax at 100% 100%, rgba(187, 0, 0, .35), transparent 70%),
+        rgba(11, 11, 12, .45);
+      backdrop-filter: blur(28px) saturate(120%);
     }
-    .card {
-      box-sizing: border-box; width: min(560px, 100%); padding: 40px 32px;
-      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 24px;
-      backdrop-filter: blur(18px) saturate(140%);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+    .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .mark .logo { width: 72px; height: 74px; opacity: .9; }
+    /* Small dark pills keep text readable over any page or uploaded image (AA even on pure white). */
+    .pill {
+      position: absolute; left: 50%; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 32px);
+      padding: 8px 16px; border-radius: 12px;
+      background: rgba(11, 11, 12, .72); border: 1px solid rgba(255, 255, 255, .14);
+      backdrop-filter: blur(12px);
     }
-    .logo { display: block; width: 46px; height: 48px; margin: 0 auto 28px; }
-    img { display: block; max-width: 100%; max-height: 40vh; margin: 0 auto 28px; border-radius: 14px; }
-    h1 { margin: 0 0 32px; font-size: clamp(22px, 4vw, 30px); font-weight: 650; line-height: 1.3; white-space: pre-line; overflow-wrap: anywhere; }
-    .time { margin: 0; font-size: clamp(48px, 11vw, 76px); font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-    .next { margin: 12px 0 0; color: #c9c2c2; }
-    .brand { margin: 28px 0 0; color: #c9c2c2; font-size: 13px; }
-    @media (max-width: 480px) { .card { padding: 32px 20px; } }
+    .top { top: 16px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .top .logo { width: 15px; height: 16px; flex: none; }
+    .time { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .next { color: #c9c2c2; }
+    .msg { bottom: 20px; margin: 0; width: max-content; max-width: min(640px, calc(100% - 32px)); white-space: pre-line; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
   </style>
   <div class="wrap" role="dialog" aria-modal="true" aria-label="WorkFirst lock screen">
-    <div class="card">
-      ${LOGO}
-      <img hidden alt="">
-      <h1></h1>
-      <p class="time"></p>
-      <p class="next"></p>
-      <p class="brand">WorkFirst</p>
-    </div>
+    <img class="bg" hidden alt="">
+    <div class="mark">${LOGO}</div>
+    <div class="pill top">${LOGO}<span class="next">Unlocks in</span><span class="time"></span><span class="next at"></span></div>
+    <p class="pill msg"></p>
   </div>`;
-  const img = root.querySelector('img'), msg = root.querySelector('h1');
-  const time = root.querySelector('.time'), next = root.querySelector('.next');
+  const img = root.querySelector('.bg'), mark = root.querySelector('.mark'), msg = root.querySelector('.msg');
+  const time = root.querySelector('.time'), at = root.querySelector('.at');
 
-  const render = () => { msg.textContent = s.text; img.src = s.image; img.hidden = !s.image; };
+  const render = () => {
+    msg.textContent = s.text;
+    msg.hidden = !s.text.trim();
+    img.src = s.image;
+    img.hidden = !s.image;
+    mark.hidden = !!s.image; // the uploaded image replaces the centre logo
+  };
   render();
   chrome.storage.onChanged.addListener(async () => { s = await getSettings(); render(); update(); });
 
@@ -61,7 +66,7 @@
     if (!st.locked) return host.remove();
     if (!host.isConnected) document.documentElement.append(host); // also re-adds if the page removes it
     time.textContent = fmtLeft(st.minsLeft);
-    next.textContent = `Unlocks at ${clockAt(st.minsLeft)}`;
+    at.textContent = `at ${clockAt(st.minsLeft)}`;
     document.querySelectorAll('video,audio').forEach(m => m.pause());
   }
   update();

@@ -1,97 +1,143 @@
-# WorkFirst
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="extension/logo-light.svg">
+    <img src="logo.svg" alt="WorkFirst logo" width="72">
+  </picture>
+</p>
 
-**WorkFirst**: social media can wait for the break.
+<h1 align="center">WorkFirst</h1>
 
-Ekstensi Chrome yang menutup situs sosmed (Facebook, Instagram, YouTube/Shorts, X/Twitter, Threads) dengan overlay selama jam kerja. Overlay hilang sendiri saat jadwal jeda istirahat, dan ada bunyi tanda jeda dimulai.
+<p align="center"><b>Social media can wait for the break.</b><br>
+A Chrome extension that covers distracting sites during work hours and opens them again on a schedule you set.</p>
 
-## Isi folder
-
-| Path | Untuk |
-|---|---|
-| `extension/` | Kode ekstensi |
-| `it/pasang-workfirst.cmd` | Dijalankan di tiap PC karyawan: pasang paksa + kunci Chrome |
-| `it/copot-workfirst.cmd` | Mencopot semuanya dari satu PC |
-| `logo.svg` | Logo asli. Ikon PNG di `extension/` dan `extension/logo-light.svg` (versi tinta terang untuk latar gelap) dibuat dari file ini |
-| `test.js` | Cek logika jadwal (`node test.js`) |
+<p align="center">
+  <img src="docs/lock-screen.png" alt="WorkFirst lock screen over a blurred page, with a countdown at the top and the message at the bottom" width="760">
+</p>
 
 ---
 
-## Langkah 1: Coba dulu di PC sendiri (opsional)
+## Why WorkFirst
 
-1. Buka `chrome://extensions`, nyalakan **Developer mode** (kanan atas).
-2. Klik **Load unpacked**, pilih folder `extension`.
-3. Buka facebook.com di jam kerja. Overlay harus muncul.
+Blocking social media outright tends to backfire: people reach for their phone instead. WorkFirst keeps the door open on a timer. Sites stay covered while people focus, open up for a scheduled break, and a short chime lets everyone know when the break starts.
 
-Hapus versi coba ini sebelum lanjut ke langkah 2.
+## What it does
 
-## Langkah 2: Upload ke Chrome Web Store (sekali saja)
+- **Covers the sites you list.** Facebook, Instagram, YouTube (including Shorts), X/Twitter and Threads by default, subdomains included. Add or remove domains any time.
+- **Can't be clicked through.** The lock screen sits above the page, takes every click, blocks keyboard shortcuts (no space-to-play on YouTube), pauses any video or audio, and puts itself back if the page removes it.
+- **See-through lock screen.** The page stays visible behind a heavy blur, so it's clear where you are, but nothing can be read or watched.
+- **Your own image or GIF.** Upload one and it fills the whole lock screen. Your message sits in a small bar at the bottom, the countdown in a small bar at the top.
+- **Work hours and workdays.** Outside them, everything is open.
+- **Focus and break cycle.** For example: lock for 105 minutes, then a 15 minute break, repeating from the start of the work day. The settings page lists the resulting break times before you save.
+- **Break chime.** A short sound when a break starts. Anyone can switch it on or off.
+- **Admin password.** Every other setting is behind a password. Only a SHA-256 hash is stored, on the PC itself.
+- **No accounts, no server, no tracking.** Everything stays in Chrome's local storage on each PC.
 
-1. Buka https://chrome.google.com/webstore/devconsole dan login dengan akun Google kantor.
-2. Bayar biaya pendaftaran developer (USD 5, sekali seumur hidup).
-3. Buka folder `extension`, blok semua isinya (Ctrl+A), klik kanan, pilih **Compress to ZIP file**.
-   Zip harus berisi file-filenya langsung (`manifest.json` di paling atas), bukan folder `extension`.
-4. Klik **New item**, lalu upload zip tadi.
-5. Isi tab **Store listing**: deskripsi, ikon (`extension/icon128.png`), minimal 1 screenshot (screenshot overlay di facebook.com).
-6. Isi tab **Privacy**:
-   - Single purpose: "Menutup situs media sosial selama jam kerja."
-   - Alasan izin `storage`, `alarms`, `offscreen` dan akses semua situs: menyimpan pengaturan, mengecek jadwal, membunyikan tanda jeda, menampilkan overlay di situs yang diblok.
-   - Data usage: tidak mengumpulkan data apa pun.
-7. Tab **Distribution**, pilih Visibility: **Unlisted** (tidak muncul di pencarian).
-8. Klik **Submit for review**. Review bisa beberapa hari karena ekstensi berjalan di semua situs.
-9. Setelah disetujui, catat **ID ekstensi** (32 huruf, ada di dashboard dan di URL halaman ekstensi).
+<table>
+  <tr>
+    <td width="50%"><img src="docs/lock-screen-image.png" alt="Lock screen with an uploaded image filling the screen"><br><sub>With an uploaded image (a test image shown here)</sub></td>
+    <td width="50%" align="center"><img src="docs/popup.png" alt="Toolbar popup showing focus time countdown, chime switch and admin settings button" width="300"><br><sub>Toolbar popup</sub></td>
+  </tr>
+</table>
 
-Supaya tidak perlu mengetik ID di setiap PC, buka kedua file di `it/` dengan Notepad dan ganti `ISI_ID_EKSTENSI_DI_SINI` dengan ID tersebut.
+---
 
-## Langkah 3: Pasang di tiap PC karyawan
+## Quick start (try it on your own PC)
 
-1. Copy `it/pasang-workfirst.cmd` ke PC (flashdisk / folder share).
-2. Double-click. Klik **Yes** di jendela izin Administrator.
-3. Tutup semua jendela Chrome, lalu buka lagi.
-4. Cek `chrome://policy`: `ExtensionInstallForcelist` harus berstatus OK.
-5. Ekstensi terpasang otomatis dalam 1-2 menit (cek `chrome://extensions`, ada ikon gedung = dikelola organisasi, tidak ada tombol Remove).
+1. Open `chrome://extensions` and switch on **Developer mode** (top right).
+2. Click **Load unpacked** and pick the **`extension`** folder (not the repo root, it has no `manifest.json`).
+3. Click the WorkFirst icon, open **Admin settings**, create a password, and save.
+4. Open facebook.com during work hours. The lock screen should appear.
 
-Yang dikunci script ini:
+Remove this test copy before you roll it out with the steps below.
 
-| Policy | Efek |
+## Rolling it out to a team
+
+A normally installed extension can be removed by anyone from `chrome://extensions`. To make it stick, publish it once to the Chrome Web Store as **Unlisted**, then force-install it with Chrome policy on every PC.
+
+### 1. Publish to the Chrome Web Store (once)
+
+1. Go to the [Chrome Web Store developer console](https://chrome.google.com/webstore/devconsole) and sign in with the company Google account.
+2. Pay the one-time developer registration fee (USD 5).
+3. Open the `extension` folder, select everything inside it (Ctrl+A), right-click, **Compress to ZIP file**.
+   `manifest.json` must be at the top level of the zip, not inside an `extension` folder.
+4. Click **New item** and upload the zip.
+5. **Store listing**: description, icon (`extension/icon128.png`), at least one screenshot (the images in `docs/` work).
+6. **Privacy**:
+   - Single purpose: "Covers social media sites during work hours."
+   - Permission reasons: `storage` saves settings, `alarms` checks the schedule, `offscreen` plays the break chime, and site access shows the lock screen on blocked sites.
+   - Data usage: no data collected.
+7. **Distribution**: set Visibility to **Unlisted**, so it does not show up in search.
+8. **Submit for review.** Expect a few days, since the extension runs on all sites.
+9. Once approved, copy the **extension ID** (32 letters, shown in the dashboard and in the item URL).
+
+Tip: open both files in `it/` with Notepad and replace `ISI_ID_EKSTENSI_DI_SINI` with that ID, so IT never has to type it.
+
+### 2. Install on each employee PC
+
+1. Copy `it/pasang-workfirst.cmd` to the PC (USB drive or network share).
+2. Double-click it and click **Yes** on the administrator prompt.
+3. Close every Chrome window and open Chrome again.
+4. Check `chrome://policy`: `ExtensionInstallForcelist` should show status OK.
+5. WorkFirst installs itself within a minute or two. In `chrome://extensions` it shows as managed by your organization, with no Remove button.
+
+What the script locks down:
+
+| Policy | Effect |
 |---|---|
-| `ExtensionInstallForcelist` | Ekstensi dipasang paksa, tidak bisa di-remove/disable |
-| `IncognitoModeAvailability = 1` | Incognito mati (ekstensi tidak jalan di Incognito) |
-| `DeveloperToolsAvailability = 2` | DevTools (F12) mati, tidak bisa mengakali overlay/password |
-| `BrowserAddPersonEnabled = 0` | Tidak bisa bikin profil Chrome baru (profil baru = pengaturan kosong) |
-| `BrowserGuestModeEnabled = 0` | Mode tamu mati (ekstensi tidak jalan di mode tamu) |
+| `ExtensionInstallForcelist` | Force-installs WorkFirst. It can't be removed or disabled. |
+| `IncognitoModeAvailability = 1` | Turns off Incognito, where extensions don't run. |
+| `DeveloperToolsAvailability = 2` | Turns off DevTools (F12), so the lock screen and password can't be bypassed from the console. |
+| `BrowserAddPersonEnabled = 0` | No new Chrome profiles, which would start with empty settings. |
+| `BrowserGuestModeEnabled = 0` | Turns off Guest mode, where extensions don't run. |
 
-## Langkah 4: Atur pengaturan & password di tiap PC
+The script is safe to run twice and leaves other force-installed extensions alone. Its on-screen messages are in Indonesian.
 
-Pengaturan disimpan **per PC, per profil Chrome**. Jadi di setiap PC:
+### 3. Set up each PC
 
-1. Klik ikon puzzle di toolbar, pilih **WorkFirst**, lalu **Admin settings**.
-2. Isi pengaturan, isi **Create an admin password**, lalu **Save settings**.
+Settings live **per PC, per Chrome profile**. On each PC:
 
-Pengaturan yang tersedia:
+1. Click the puzzle icon in the toolbar, choose **WorkFirst**, then **Admin settings**.
+2. Adjust the settings, fill in **Create an admin password**, and click **Save settings**.
 
-- **Blocked sites**: satu domain per baris. Subdomain ikut (`facebook.com` juga memblok `m.facebook.com`). Perubahan berlaku setelah tab di-reload.
-- **Lock screen**: pesan dan gambar/GIF (maks 3 MB).
-- **Schedule**: jam kerja dan hari kerja.
-- **Focus and break cycle**: kunci X menit, lalu jeda Y menit, berulang dihitung dari jam mulai kerja.
-  Contoh default 08:00, kunci 105, jeda 15: bebas pukul 09:45-10:00, 11:45-12:00, 13:45-14:00, 15:45-16:00.
-  Jeda 0 = terkunci terus sepanjang jam kerja.
-- **Break chime**: bebas dinyalakan/dimatikan karyawan tanpa password (juga dari popup ikon).
+<p align="center">
+  <img src="docs/settings.png" alt="Admin settings page with blocked sites, lock screen, schedule and password sections" width="520">
+</p>
 
-Setelah password dibuat, semua pengaturan lain butuh password (**Admin sign-in**). Di bawah siklus tampil daftar jam istirahat hari itu, supaya admin bisa cek hasilnya sebelum menyimpan. Lupa password? Jalankan `copot-workfirst.cmd`, lalu `pasang-workfirst.cmd` lagi (pengaturan kembali ke awal).
+| Setting | Notes |
+|---|---|
+| **Blocked sites** | One domain per line. `facebook.com` also covers `m.facebook.com`. Reload open tabs to apply list changes. |
+| **Lock screen** | Message (bottom bar) and an optional image or GIF up to 3 MB (fills the screen). |
+| **Schedule** | Work hours and workdays. |
+| **Focus and break cycle** | Lock X minutes, break Y minutes, repeating from the start of work. Defaults (08:00, 105, 15) give breaks at 09:45-10:00, 11:45-12:00, 13:45-14:00 and 15:45-16:00. A break of 0 keeps sites covered all day. |
+| **Break chime** | Free for anyone to switch, also from the toolbar popup. |
 
-## Update versi ekstensi
+Once a password exists, the page opens behind **Admin sign-in**. Forgot it? Run `copot-workfirst.cmd`, then `pasang-workfirst.cmd` again. Settings start from scratch.
 
-1. Naikkan `"version"` di `extension/manifest.json` (misal `1.0.0` menjadi `1.0.1`).
-2. Zip ulang isi folder `extension/` dan upload di dev console (**Package**, **Upload new package**), lalu submit.
-3. PC karyawan mengupdate sendiri dalam beberapa jam. Pengaturan & password tidak hilang.
+## Updating
 
-## Copot dari satu PC
+1. Bump `"version"` in `extension/manifest.json` (for example `1.0.0` to `1.0.1`).
+2. Zip the contents of `extension/` again, upload it in the developer console (**Package**, **Upload new package**) and submit.
+3. PCs update on their own within a few hours. Settings and passwords are kept.
 
-Double-click `it/copot-workfirst.cmd`, lalu restart Chrome. Ekstensi, pengaturan, password, dan semua kunci Chrome di atas ikut dihapus.
+## Removing it from a PC
 
-## Batasan yang perlu diketahui
+Double-click `it/copot-workfirst.cmd`, then restart Chrome. The extension, its settings and password, and every policy listed above are removed.
 
-- Hanya Chrome. Browser lain (Edge, Firefox) di PC yang sama tidak terblok. Hapus browser lain atau minta IT memblokir instalasinya.
-- Karyawan dengan akun **Administrator Windows** bisa menghapus policy di registry. Beri karyawan akun Windows biasa (Standard user).
-- Jam kerja yang melewati tengah malam belum didukung.
-- Bunyi jeda bisa telat sampai 30 detik.
+## Known limits
+
+- **Chrome only.** Other browsers on the same PC (Edge, Firefox) are not covered. Remove them or block their installation.
+- **Windows admin accounts can undo the policies** in the registry. Give employees standard Windows accounts.
+- **No overnight shifts yet.** Work hours must start and end on the same day.
+- **The chime can be up to 30 seconds late.** The schedule is checked every 30 seconds.
+- **The image is cropped to fill the screen.** Pick a landscape image with the subject near the middle.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `extension/` | The extension itself (load this folder in Chrome) |
+| `it/pasang-workfirst.cmd` | Install script for IT: force-install and lock down Chrome |
+| `it/copot-workfirst.cmd` | Removes everything from one PC |
+| `logo.svg` | Source logo. The PNG icons and `extension/logo-light.svg` (light ink for dark backgrounds) are made from it |
+| `docs/` | Screenshots used in this README |
+| `test.js` | Schedule logic checks: `node test.js` |
