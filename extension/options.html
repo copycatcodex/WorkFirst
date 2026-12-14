@@ -1,57 +1,147 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><title>Fokus Kerja: Pengaturan</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkFirst admin settings</title>
+<link rel="stylesheet" href="ui.css">
 <style>
-  body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:32px auto;padding:0 16px;color:#1e293b}
-  label{display:block;margin:12px 0 4px;font-weight:600}
-  textarea,input[type=text],input[type=password]{width:100%;box-sizing:border-box;padding:6px;font:inherit}
-  fieldset{border:1px solid #cbd5e1;border-radius:8px;padding:16px}
-  fieldset:disabled{opacity:.5}
-  .days label{display:inline;font-weight:400;margin-right:10px}
-  img{max-width:240px;display:block;margin:8px 0}
-  button{padding:6px 14px;font:inherit}
-  #msg{color:#047857}#loginMsg{color:#b91c1c}
-</style></head><body>
-<h1>Fokus Kerja</h1>
+  body { min-height: 100vh; padding: 48px 20px; }
+  .wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 24px; }
+  .brand p { font-size: 14px; }
+  .panel { padding: 8px 32px; }
+  section { padding: 24px 0; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+  section:first-child { border-top: 0; }
+  h2 { font-size: 17px; font-weight: 650; }
+  label.field { font-weight: 600; margin-top: 6px; }
+  .hint { font-size: 14px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  fieldset:disabled section { opacity: .45; }
+  .inline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .inline input[type=time] { width: 140px; }
+  .inline input[type=number] { width: 96px; }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; }
+  .days input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .days label {
+    min-width: 56px; min-height: 44px; padding: 0 12px; display: grid; place-items: center;
+    border: 1px solid var(--field-line); border-radius: 10px; color: var(--muted);
+  }
+  .days label:hover { border-color: rgba(255, 255, 255, .7); }
+  /* Selected days use white, not the red accent, so red stays reserved for Save and the switch. */
+  .days input:checked + label { background: rgba(255, 255, 255, .16); border-color: var(--text); color: var(--text); font-weight: 600; }
+  .days input:focus-visible + label { outline: 2px solid #fff; outline-offset: 2px; }
+  .preview { max-width: 240px; border-radius: 12px; border: 1px solid var(--line); }
+  input[type=file] { font: inherit; color: var(--muted); max-width: 100%; }
+  input[type=file]::file-selector-button {
+    font: inherit; color: var(--text); background: transparent; cursor: pointer;
+    border: 1px solid var(--field-line); border-radius: 10px; padding: 10px 16px; margin-right: 12px; min-height: 44px;
+  }
+  .save { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 24px 0; border-top: 1px solid var(--line); }
+  #breaks { font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) {
+    body { padding: 28px 12px; }
+    .panel { padding: 4px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <img src="logo-light.svg" alt="" width="39" height="40">
+    <div>
+      <h1>WorkFirst</h1>
+      <p class="muted">Admin settings</p>
+    </div>
+  </header>
 
-<p><label style="display:inline;font-weight:400"><input type="checkbox" id="sound"> Suara saat jeda dimulai (bebas diubah)</label></p>
+  <main class="glass panel">
+    <section aria-labelledby="h-sound">
+      <h2 id="h-sound">Break chime</h2>
+      <label class="row" for="sound">
+        <span class="muted">Anyone can switch this. Everything else on this page needs the admin password.</span>
+        <input type="checkbox" role="switch" class="switch" id="sound">
+      </label>
+    </section>
 
-<div id="login" hidden>
-  <label for="pw">Password admin</label>
-  <input type="password" id="pw"> <button id="loginBtn">Buka</button> <span id="loginMsg"></span>
+    <section id="login" aria-labelledby="h-login" hidden>
+      <h2 id="h-login">Admin sign-in</h2>
+      <label class="field" for="pw">Password</label>
+      <div class="inline">
+        <input type="password" id="pw" autocomplete="current-password" style="flex:1;min-width:200px">
+        <button type="button" class="primary" id="loginBtn">Unlock settings</button>
+      </div>
+      <p id="loginMsg" class="error" role="alert"></p>
+    </section>
+
+    <form id="admin" novalidate>
+      <fieldset id="fs">
+        <legend class="sr-only">Admin settings</legend>
+
+        <section aria-labelledby="h-sites">
+          <h2 id="h-sites">Blocked sites</h2>
+          <label class="field" for="domains">Domains</label>
+          <p class="hint muted" id="domains-hint">One per line. Subdomains are included, so facebook.com also covers m.facebook.com.</p>
+          <textarea id="domains" rows="7" aria-describedby="domains-hint" spellcheck="false"></textarea>
+        </section>
+
+        <section aria-labelledby="h-screen">
+          <h2 id="h-screen">Lock screen</h2>
+          <label class="field" for="text">Message</label>
+          <textarea id="text" rows="3"></textarea>
+          <label class="field" for="image">Image or GIF</label>
+          <p class="hint muted" id="image-hint">Shown above the message. Up to 3 MB.</p>
+          <input type="file" id="image" accept="image/*" aria-describedby="image-hint">
+          <img id="preview" class="preview" alt="Current lock screen image" hidden>
+          <div><button type="button" id="clearImg" hidden>Remove image</button></div>
+        </section>
+
+        <section aria-labelledby="h-schedule">
+          <h2 id="h-schedule">Schedule</h2>
+          <label class="field" for="workStart">Work hours</label>
+          <div class="inline">
+            <input type="time" id="workStart" aria-label="Work starts">
+            <span>to</span>
+            <input type="time" id="workEnd" aria-label="Work ends">
+          </div>
+
+          <p class="field" id="days-label" style="font-weight:600;margin-top:6px">Workdays</p>
+          <div class="days" role="group" aria-labelledby="days-label">
+            <input type="checkbox" name="day" value="1" id="d1"><label for="d1">Mon</label>
+            <input type="checkbox" name="day" value="2" id="d2"><label for="d2">Tue</label>
+            <input type="checkbox" name="day" value="3" id="d3"><label for="d3">Wed</label>
+            <input type="checkbox" name="day" value="4" id="d4"><label for="d4">Thu</label>
+            <input type="checkbox" name="day" value="5" id="d5"><label for="d5">Fri</label>
+            <input type="checkbox" name="day" value="6" id="d6"><label for="d6">Sat</label>
+            <input type="checkbox" name="day" value="0" id="d0"><label for="d0">Sun</label>
+          </div>
+
+          <label class="field" for="lockMin">Focus and break cycle</label>
+          <div class="inline">
+            <span>Lock for</span>
+            <input type="number" id="lockMin" min="1" aria-label="Lock minutes">
+            <span>min, then break for</span>
+            <input type="number" id="unlockMin" min="0" aria-label="Break minutes">
+            <span>min</span>
+          </div>
+          <p class="hint muted">The cycle repeats from the start of work.</p>
+          <p class="hint muted" id="breaks" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="h-pw">
+          <h2 id="h-pw">Admin password</h2>
+          <label class="field" for="newPw" id="newPwLabel">New password</label>
+          <input type="password" id="newPw" autocomplete="new-password">
+        </section>
+
+        <div class="save">
+          <button type="submit" class="primary">Save settings</button>
+          <p id="msg" role="status" aria-live="polite"></p>
+        </div>
+      </fieldset>
+    </form>
+  </main>
 </div>
-
-<form id="admin">
-<fieldset id="fs">
-  <label for="domains">Situs diblok (satu per baris, subdomain ikut)</label>
-  <textarea id="domains" rows="7"></textarea>
-
-  <label for="text">Teks overlay</label>
-  <textarea id="text" rows="3"></textarea>
-
-  <label for="image">Gambar / GIF overlay (maks 3 MB)</label>
-  <input type="file" id="image" accept="image/*">
-  <img id="preview" hidden alt="Pratinjau"><button type="button" id="clearImg">Hapus gambar</button>
-
-  <label>Jam kerja</label>
-  <input type="time" id="workStart" required> s/d <input type="time" id="workEnd" required>
-
-  <label>Hari kerja</label>
-  <div class="days">
-    <label><input type="checkbox" name="day" value="1">Sen</label><label><input type="checkbox" name="day" value="2">Sel</label>
-    <label><input type="checkbox" name="day" value="3">Rab</label><label><input type="checkbox" name="day" value="4">Kam</label>
-    <label><input type="checkbox" name="day" value="5">Jum</label><label><input type="checkbox" name="day" value="6">Sab</label>
-    <label><input type="checkbox" name="day" value="0">Min</label>
-  </div>
-
-  <label>Siklus (dihitung dari jam mulai kerja)</label>
-  Kunci <input type="number" id="lockMin" min="1" required style="width:70px"> menit, lalu jeda
-  <input type="number" id="unlockMin" min="0" required style="width:70px"> menit, berulang.
-
-  <label for="newPw" id="newPwLabel"></label>
-  <input type="password" id="newPw" autocomplete="new-password">
-
-  <p><button type="submit">Simpan</button> <span id="msg"></span></p>
-</fieldset>
-</form>
-<script src="schedule.js"></script><script src="options.js"></script>
-</body></html>
+<script src="schedule.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

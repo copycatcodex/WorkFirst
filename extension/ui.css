@@ -1,0 +1,115 @@
+/* Shared by popup and options. Palette comes from logo.svg: ink + #bb0000 drop. */
+:root {
+  --red: #bb0000;
+  --red-hover: #d41414;
+  --red-active: #940000;
+  --text: #f5f3f3;
+  --muted: #c9c2c2;
+  --error: #ff8a8a;
+  --line: rgba(255, 255, 255, .14);
+  --field-line: rgba(255, 255, 255, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The red bloom echoes the logo's drop and gives the glass panel something to blur. */
+  background:
+    radial-gradient(70vmax 50vmax at 100% 100%, rgba(187, 0, 0, .45), transparent 70%),
+    radial-gradient(50vmax 35vmax at 0% 0%, rgba(187, 0, 0, .18), transparent 70%),
+    #0b0b0c;
+  background-attachment: fixed;
+}
+
+/* Glass is reserved for the one main surface on each screen. */
+.glass {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+h1, h2, p { margin: 0; }
+.muted { color: var(--muted); }
+.error { color: var(--error); }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+
+a, button, label, summary, select, input[type=checkbox], input[type=file] { cursor: pointer; }
+:disabled, :disabled + label { cursor: not-allowed; }
+
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  padding: 10px 16px;
+  min-height: 44px;
+}
+button:hover { background: rgba(255, 255, 255, .08); }
+button:active { background: rgba(255, 255, 255, .16); }
+
+.primary { background: var(--red); border-color: var(--red); font-weight: 600; }
+.primary:hover { background: var(--red-hover); border-color: var(--red-hover); }
+.primary:active { background: var(--red-active); border-color: var(--red-active); }
+
+input[type=text], input[type=password], input[type=number], input[type=time], textarea {
+  font: inherit;
+  color: var(--text);
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  width: 100%;
+}
+input:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: rgba(255, 255, 255, .7); }
+textarea { resize: vertical; }
+
+/* Native checkbox styled as a switch; keeps keyboard + screen reader behaviour. */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid var(--field-line);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform .15s ease;
+}
+.switch:checked { background: var(--red); border-color: var(--red); }
+.switch:checked::after { transform: translateX(18px); }
+.switch:hover { border-color: rgba(255, 255, 255, .7); }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after { transition: none; }
+}

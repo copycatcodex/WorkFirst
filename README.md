@@ -1,4 +1,6 @@
-# Fokus Kerja
+# WorkFirst
+
+**WorkFirst**: social media can wait for the break.
 
 Ekstensi Chrome yang menutup situs sosmed (Facebook, Instagram, YouTube/Shorts, X/Twitter, Threads) dengan overlay selama jam kerja. Overlay hilang sendiri saat jadwal jeda istirahat, dan ada bunyi tanda jeda dimulai.
 
@@ -7,8 +9,9 @@ Ekstensi Chrome yang menutup situs sosmed (Facebook, Instagram, YouTube/Shorts, 
 | Path | Untuk |
 |---|---|
 | `extension/` | Kode ekstensi |
-| `it/pasang-fokus-kerja.cmd` | Dijalankan di tiap PC karyawan: pasang paksa + kunci Chrome |
-| `it/copot-fokus-kerja.cmd` | Mencopot semuanya dari satu PC |
+| `it/pasang-workfirst.cmd` | Dijalankan di tiap PC karyawan: pasang paksa + kunci Chrome |
+| `it/copot-workfirst.cmd` | Mencopot semuanya dari satu PC |
+| `logo.svg` | Logo asli. Ikon PNG di `extension/` dan `extension/logo-light.svg` (versi tinta terang untuk latar gelap) dibuat dari file ini |
 | `test.js` | Cek logika jadwal (`node test.js`) |
 
 ---
@@ -41,7 +44,7 @@ Supaya tidak perlu mengetik ID di setiap PC, buka kedua file di `it/` dengan Not
 
 ## Langkah 3: Pasang di tiap PC karyawan
 
-1. Copy `it/pasang-fokus-kerja.cmd` ke PC (flashdisk / folder share).
+1. Copy `it/pasang-workfirst.cmd` ke PC (flashdisk / folder share).
 2. Double-click. Klik **Yes** di jendela izin Administrator.
 3. Tutup semua jendela Chrome, lalu buka lagi.
 4. Cek `chrome://policy`: `ExtensionInstallForcelist` harus berstatus OK.
@@ -61,20 +64,20 @@ Yang dikunci script ini:
 
 Pengaturan disimpan **per PC, per profil Chrome**. Jadi di setiap PC:
 
-1. Klik ikon puzzle di toolbar, pilih **Fokus Kerja**, lalu **Pengaturan admin**.
-2. Isi pengaturan, isi **Buat password admin**, lalu **Simpan**.
+1. Klik ikon puzzle di toolbar, pilih **WorkFirst**, lalu **Admin settings**.
+2. Isi pengaturan, isi **Create an admin password**, lalu **Save settings**.
 
 Pengaturan yang tersedia:
 
-- **Situs diblok**: satu domain per baris. Subdomain ikut (`facebook.com` juga memblok `m.facebook.com`). Perubahan berlaku setelah tab di-reload.
-- **Teks overlay** dan **gambar/GIF** (maks 3 MB).
-- **Jam kerja** dan **hari kerja**.
-- **Siklus**: kunci X menit, lalu jeda Y menit, berulang dihitung dari jam mulai kerja.
+- **Blocked sites**: satu domain per baris. Subdomain ikut (`facebook.com` juga memblok `m.facebook.com`). Perubahan berlaku setelah tab di-reload.
+- **Lock screen**: pesan dan gambar/GIF (maks 3 MB).
+- **Schedule**: jam kerja dan hari kerja.
+- **Focus and break cycle**: kunci X menit, lalu jeda Y menit, berulang dihitung dari jam mulai kerja.
   Contoh default 08:00, kunci 105, jeda 15: bebas pukul 09:45-10:00, 11:45-12:00, 13:45-14:00, 15:45-16:00.
   Jeda 0 = terkunci terus sepanjang jam kerja.
-- **Suara**: bebas dinyalakan/dimatikan karyawan tanpa password (juga dari popup ikon).
+- **Break chime**: bebas dinyalakan/dimatikan karyawan tanpa password (juga dari popup ikon).
 
-Setelah password dibuat, semua pengaturan lain butuh password. Lupa password? Jalankan `copot-fokus-kerja.cmd`, lalu `pasang-fokus-kerja.cmd` lagi (pengaturan kembali ke awal).
+Setelah password dibuat, semua pengaturan lain butuh password (**Admin sign-in**). Di bawah siklus tampil daftar jam istirahat hari itu, supaya admin bisa cek hasilnya sebelum menyimpan. Lupa password? Jalankan `copot-workfirst.cmd`, lalu `pasang-workfirst.cmd` lagi (pengaturan kembali ke awal).
 
 ## Update versi ekstensi
 
@@ -84,7 +87,7 @@ Setelah password dibuat, semua pengaturan lain butuh password. Lupa password? Ja
 
 ## Copot dari satu PC
 
-Double-click `it/copot-fokus-kerja.cmd`, lalu restart Chrome. Ekstensi, pengaturan, password, dan semua kunci Chrome di atas ikut dihapus.
+Double-click `it/copot-workfirst.cmd`, lalu restart Chrome. Ekstensi, pengaturan, password, dan semua kunci Chrome di atas ikut dihapus.
 
 ## Batasan yang perlu diketahui
 

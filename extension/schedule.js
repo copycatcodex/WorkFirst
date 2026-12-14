@@ -1,7 +1,7 @@
 // Shared by content script, background, popup and options.
 const DEFAULTS = {
   domains: ['facebook.com', 'instagram.com', 'youtube.com', 'x.com', 'twitter.com', 'threads.net', 'threads.com'],
-  text: 'Fokus kerja dulu ya 💪\nSosmed dibuka lagi saat jam istirahat.',
+  text: 'Work first.\nSocial media opens again at your next break.',
   image: '',          // data URL (gambar / GIF)
   workStart: '08:00',
   workEnd: '17:00',
@@ -31,4 +31,15 @@ function isBlockedHost(s, host) {
   return s.domains.some(d => host === d || host.endsWith('.' + d));
 }
 
-if (typeof module === 'object') module.exports = { lockState, isBlockedHost, DEFAULTS };
+// 105.5 -> "1:45:30", 4.25 -> "4:15"
+function fmtLeft(mins) {
+  const s = Math.max(0, Math.ceil(mins * 60)), p = n => String(n).padStart(2, '0');
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`;
+}
+
+function clockAt(mins) {
+  return new Date(Date.now() + mins * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+if (typeof module === 'object') module.exports = { lockState, isBlockedHost, fmtLeft, DEFAULTS };

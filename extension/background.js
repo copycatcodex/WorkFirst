@@ -15,7 +15,7 @@ chrome.runtime.onMessage.addListener(msg => { if (msg === 'test-beep') beep(); }
 async function beep() {
   if (!(await chrome.offscreen.hasDocument())) {
     await chrome.offscreen.createDocument({
-      url: 'offscreen.html', reasons: ['AUDIO_PLAYBACK'], justification: 'Bunyi tanda jeda istirahat dimulai'
+      url: 'offscreen.html', reasons: ['AUDIO_PLAYBACK'], justification: 'Chime when a scheduled break starts'
     });
   }
   chrome.runtime.sendMessage('beep');

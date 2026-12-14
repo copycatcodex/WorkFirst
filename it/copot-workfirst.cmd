@@ -1,7 +1,7 @@
 @echo off
 setlocal
 rem ============================================================
-rem  Fokus Kerja - copot ekstensi + buka lagi kunci Chrome
+rem  WorkFirst - copot ekstensi + buka lagi kunci Chrome
 rem  Pengaturan & password di PC ini ikut terhapus.
 rem ============================================================
 set "EXT_ID=ISI_ID_EKSTENSI_DI_SINI"

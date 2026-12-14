@@ -1,9 +1,38 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
-<style>body{font:14px system-ui,sans-serif;width:260px;margin:12px}p{margin:0 0 10px}button{margin-right:6px}</style>
-</head><body>
-<p id="status"></p>
-<p><label><input type="checkbox" id="sound"> Suara saat jeda dimulai</label></p>
-<button id="test">Tes suara</button><button id="opts">Pengaturan admin</button>
-<script src="schedule.js"></script><script src="popup.js"></script>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WorkFirst</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  body { width: 320px; padding: 18px; display: grid; gap: 16px; }
+  .status { padding: 20px; display: grid; gap: 4px; }
+  .state { font-weight: 600; }
+  .time { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+</style>
+</head>
+<body>
+<header class="brand">
+  <img src="logo-light.svg" alt="" width="27" height="28">
+  <h1>WorkFirst</h1>
+</header>
+<main style="display:grid;gap:16px">
+  <section class="glass status" aria-live="polite">
+    <p class="state" id="state">Checking schedule…</p>
+    <p class="time" id="time" hidden></p>
+    <p class="muted" id="detail"></p>
+  </section>
+  <label class="row" for="sound">
+    <span>Chime when a break starts</span>
+    <input type="checkbox" role="switch" class="switch" id="sound">
+  </label>
+  <div class="actions">
+    <button type="button" id="test">Play chime</button>
+    <button type="button" id="opts">Admin settings</button>
+  </div>
+</main>
+<script src="schedule.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

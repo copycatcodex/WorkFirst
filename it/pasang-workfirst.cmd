@@ -1,7 +1,7 @@
 @echo off
 setlocal
 rem ============================================================
-rem  Fokus Kerja - pasang paksa ekstensi + kunci Chrome
+rem  WorkFirst - pasang paksa ekstensi + kunci Chrome
 rem  Isi EXT_ID di bawah dengan ID dari Chrome Web Store,
 rem  atau biarkan, nanti diminta saat dijalankan.
 rem ============================================================
@@ -32,7 +32,7 @@ reg add "%K%" /v BrowserGuestModeEnabled /t REG_DWORD /d 0 /f >nul
 echo.
 echo [OK] Selesai. Tutup semua jendela Chrome lalu buka lagi.
 echo      Cek di chrome://policy  (status harus OK)
-echo      Lalu klik ikon ekstensi ^> Pengaturan admin ^> buat password.
+echo      Lalu klik ikon ekstensi ^> Admin settings ^> Create an admin password.
 pause
 exit /b 0
 
